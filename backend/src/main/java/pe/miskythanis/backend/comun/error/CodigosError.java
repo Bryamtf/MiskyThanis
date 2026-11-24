@@ -13,6 +13,8 @@ public final class CodigosError {
 	public static final String NO_ENCONTRADO = "NO_ENCONTRADO";
 	public static final String METODO_NO_PERMITIDO = "METODO_NO_PERMITIDO";
 	public static final String TIPO_NO_SOPORTADO = "TIPO_NO_SOPORTADO";
+	public static final String ARCHIVO_DEMASIADO_GRANDE = "ARCHIVO_DEMASIADO_GRANDE";
+	public static final String CONFLICTO_CONCURRENTE = "CONFLICTO_CONCURRENTE";
 	public static final String ERROR_INTERNO = "ERROR_INTERNO";
 
 	private CodigosError() {

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -32,6 +34,23 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
 		problema.setProperty("codigo", e.getCodigo());
 		e.getExtras().forEach(problema::setProperty);
 		return ResponseEntity.status(e.getEstado()).body(problema);
+	}
+
+	/** Dos personas (o pestañas) cambiaron lo mismo a la vez; la segunda debe reintentar. */
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	ResponseEntity<ProblemDetail> conflictoConcurrente(OptimisticLockingFailureException e) {
+		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+				"Este dato cambió mientras lo editabas. Recarga e inténtalo de nuevo.");
+		problema.setProperty("codigo", CodigosError.CONFLICTO_CONCURRENTE);
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(problema);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		var problema = ProblemDetail.forStatusAndDetail(status, "El archivo pesa demasiado (máximo 5 MB).");
+		problema.setProperty("codigo", CodigosError.ARCHIVO_DEMASIADO_GRANDE);
+		return handleExceptionInternal(ex, problema, headers, status, request);
 	}
 
 	@ExceptionHandler(Exception.class)
