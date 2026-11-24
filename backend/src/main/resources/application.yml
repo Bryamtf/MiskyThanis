@@ -3,6 +3,14 @@
 spring:
   application:
     name: misky-thanis-backend
+  config:
+    # Variables locales (CLOUDINARY_URL, etc.) desde el .env de la raíz del repo, tanto si el
+    # backend se arranca desde la raíz como desde backend/. En Render no existe y se ignora.
+    import: "optional:file:./.env[.properties],optional:file:../.env[.properties]"
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   profiles:
     default: dev
   jpa:
@@ -13,6 +21,7 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+        default_batch_fetch_size: 50 # carga colecciones (variantes, imágenes) en lote, sin N+1
   flyway:
     locations: classpath:db/migration
   jackson:
@@ -45,3 +54,6 @@ app:
   zona-horaria: America/Lima
   cors:
     origenes: [] # cada perfil define los suyos
+  imagenes:
+    cloudinary-url: ${CLOUDINARY_URL:} # en desarrollo viene del .env; en Render, de sus variables
+    max-por-producto: 6

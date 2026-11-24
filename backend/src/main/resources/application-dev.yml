@@ -10,9 +10,23 @@ spring:
         format_sql: true
 
 app:
+  frontend-url: http://localhost:5173
   cors:
     origenes:
       - http://localhost:5173 # Vite
+      - http://localhost:8080 # Swagger UI del propio backend
+  auth:
+    # Solo para desarrollo. En producción se usa la variable JWT_SECRETO.
+    jwt-secreto: 802dYCVNCsIqKJaLJrRylzvtzd8fA5g1te7zlVTzwNVanyMh76+MSLau1tca9pEt
+    cookie-segura: false # http://localhost no es HTTPS
+    admin:
+      nombre: Admin Misky
+      email: admin@miskythanis.local
+      password: admin12345
+  correo:
+    proveedor: consola # los correos se escriben en el log, con su enlace
+  imagenes:
+    carpeta: misky-thanis/dev
 
 logging:
   level:

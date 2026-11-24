@@ -9,8 +9,23 @@ spring:
       maximum-pool-size: 5 # el plan gratis de Aiven tiene pocas conexiones
 
 app:
+  frontend-url: ${FRONTEND_URL} # p. ej. https://tienda.<dominio>, para los enlaces de los correos
   cors:
     origenes: ${CORS_ORIGENES} # p. ej. https://tienda.<dominio> (varios separados por coma)
+  auth:
+    jwt-secreto: ${JWT_SECRETO} # openssl rand -base64 48
+    cookie-segura: true
+    # Solo se usan en el primer arranque, si no existe ningún admin. Luego se pueden borrar.
+    admin:
+      nombre: ${ADMIN_NOMBRE:}
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
+  imagenes:
+    carpeta: misky-thanis/prod
+  correo:
+    proveedor: resend
+    remitente: ${CORREO_REMITENTE} # p. ej. Misky Thani's <hola@<dominio>>
+    resend-api-key: ${RESEND_API_KEY}
 
 springdoc:
   api-docs:
