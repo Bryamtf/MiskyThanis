@@ -1,0 +1,23 @@
+# Producción (Render + Aiven). Todos los valores sensibles vienen de variables de entorno.
+# DB_URL de Aiven debe incluir ?sslmode=require
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5 # el plan gratis de Aiven tiene pocas conexiones
+
+app:
+  cors:
+    origenes: ${CORS_ORIGENES} # p. ej. https://tienda.<dominio> (varios separados por coma)
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: INFO

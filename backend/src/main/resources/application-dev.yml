@@ -1,0 +1,25 @@
+# Desarrollo local: Postgres levantado con docker compose (ver docker-compose.yml en la raíz).
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:misky_thanis}
+    username: ${DB_USER:misky}
+    password: ${DB_PASSWORD:misky}
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  cors:
+    origenes:
+      - http://localhost:5173 # Vite
+
+logging:
+  level:
+    pe.miskythanis: DEBUG
+    org.flywaydb: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: always

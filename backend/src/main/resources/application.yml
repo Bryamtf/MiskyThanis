@@ -1,0 +1,47 @@
+# Configuración común a todos los perfiles.
+# Perfil por defecto: dev. En Render se define SPRING_PROFILES_ACTIVE=prod.
+spring:
+  application:
+    name: misky-thanis-backend
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # el esquema lo maneja Flyway, nunca Hibernate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    time-zone: UTC
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 50
+
+server:
+  port: ${PORT:8080} # Render inyecta PORT
+  shutdown: graceful
+  forward-headers-strategy: framework # IP real y esquema detrás del proxy de Render
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+app:
+  zona-horaria: America/Lima
+  cors:
+    origenes: [] # cada perfil define los suyos
