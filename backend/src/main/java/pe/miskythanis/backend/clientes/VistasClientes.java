@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import pe.miskythanis.backend.comun.web.Nulable;
 
 /** Datos que el módulo de clientes comparte con otros módulos y con el frontend. */
 public final class VistasClientes {
@@ -52,12 +53,12 @@ public final class VistasClientes {
 	 *                       cuando el admin confirme su primer pedido
 	 */
 	public record ContactoCuenta(
-			String telefono,
-			String nombre,
-			Long distritoId,
-			String distrito,
-			String direccion,
-			String referencia,
+			@Nulable String telefono,
+			@Nulable String nombre,
+			@Nulable Long distritoId,
+			@Nulable String distrito,
+			@Nulable String direccion,
+			@Nulable String referencia,
 			boolean unionPendiente) {
 	}
 
@@ -92,11 +93,11 @@ public final class VistasClientes {
 	public record MetricasVista(
 			int pedidosEntregados,
 			BigDecimal totalGastado,
-			BigDecimal ticketPromedio,
-			OffsetDateTime primeraCompraEn,
-			OffsetDateTime ultimaCompraEn,
-			BigDecimal frecuenciaDias,
-			Integer diasSinComprar,
+			@Nulable BigDecimal ticketPromedio,
+			@Nulable OffsetDateTime primeraCompraEn,
+			@Nulable OffsetDateTime ultimaCompraEn,
+			@Nulable BigDecimal frecuenciaDias,
+			@Nulable Integer diasSinComprar,
 			boolean dormido) {
 	}
 
@@ -104,10 +105,10 @@ public final class VistasClientes {
 			Long id,
 			String telefono,
 			String nombre,
-			String distrito,
+			@Nulable String distrito,
 			boolean tieneCuenta,
 			boolean unionPendiente,
-			OffsetDateTime ultimoPedidoEn,
+			@Nulable OffsetDateTime ultimoPedidoEn,
 			OffsetDateTime creadoEn,
 			MetricasVista metricas) {
 	}
@@ -119,19 +120,19 @@ public final class VistasClientes {
 			Long id,
 			String telefono,
 			String nombre,
-			Long distritoId,
-			String distrito,
-			String direccion,
-			String referencia,
-			Long usuarioId,
-			Long usuarioPendienteId,
-			String emailCuenta,
-			OffsetDateTime ultimoPedidoEn,
+			@Nulable Long distritoId,
+			@Nulable String distrito,
+			@Nulable String direccion,
+			@Nulable String referencia,
+			@Nulable Long usuarioId,
+			@Nulable Long usuarioPendienteId,
+			@Nulable String emailCuenta,
+			@Nulable OffsetDateTime ultimoPedidoEn,
 			OffsetDateTime creadoEn,
-			MetricasVista metricas) {
+			@Nulable MetricasVista metricas) {
 	}
 
-	public record ClienteEdicion(
+	public record EdicionClienteSolicitud(
 			@NotBlank(message = "Escribe el nombre")
 			@Size(max = 100, message = "El nombre admite hasta 100 caracteres")
 			String nombre,

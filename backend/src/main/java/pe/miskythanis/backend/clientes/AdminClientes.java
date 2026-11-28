@@ -15,7 +15,7 @@ import org.springframework.util.StringUtils;
 
 import pe.miskythanis.backend.clientes.VistasClientes.CambioTelefonoSolicitud;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteDetalleAdmin;
-import pe.miskythanis.backend.clientes.VistasClientes.ClienteEdicion;
+import pe.miskythanis.backend.clientes.VistasClientes.EdicionClienteSolicitud;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteResumenAdmin;
 import pe.miskythanis.backend.clientes.VistasClientes.OrdenClientes;
 import pe.miskythanis.backend.clientes.datos.Cliente;
@@ -74,7 +74,7 @@ public class AdminClientes {
 	}
 
 	/** El admin puede corregir los datos de cualquier cliente, tenga cuenta o no. */
-	public ClienteDetalleAdmin editar(Long id, ClienteEdicion edicion) {
+	public ClienteDetalleAdmin editar(Long id, EdicionClienteSolicitud edicion) {
 		var cliente = buscar(id);
 		if (edicion.distritoId() != null && !edicion.distritoId().equals(cliente.getDistritoId())) {
 			distritos.exigirActivo(edicion.distritoId());
