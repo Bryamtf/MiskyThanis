@@ -36,6 +36,8 @@ public final class VistasPublicas {
 	 * @param precioDesde el precio más bajo entre sus variantes
 	 * @param precioUnico true si todas las variantes cuestan lo mismo (se muestra sin "Desde")
 	 * @param nuevo       creado hace pocos días (etiqueta "Nuevo")
+	 * @param varianteUnicaId si el producto tiene una sola variante a la venta, su id: la tienda la agrega
+	 *                        directo desde la tarjeta. Con varias, se elige en la página del producto.
 	 */
 	public record ProductoTarjeta(
 			Long id,
@@ -47,7 +49,8 @@ public final class VistasPublicas {
 			boolean precioUnico,
 			Disponibilidad disponibilidad,
 			boolean destacado,
-			boolean nuevo) {
+			boolean nuevo,
+			@Nulable Long varianteUnicaId) {
 	}
 
 	public record ProductoDetalle(

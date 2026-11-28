@@ -68,7 +68,7 @@ class ConversorCatalogo {
 		return new ProductoTarjeta(p.getId(), p.getSlug(), p.getNombre(), categoriaPublica(p.getCategoria()),
 				p.imagenPrincipal().map(this::imagen).orElse(null),
 				precioDesde(variantes), precioUnico(variantes), disponibilidad(variantes),
-				p.isDestacado(), esNuevo(p));
+				p.isDestacado(), esNuevo(p), variantes.size() == 1 ? variantes.getFirst().getId() : null);
 	}
 
 	ProductoDetalle detalle(Producto p) {
