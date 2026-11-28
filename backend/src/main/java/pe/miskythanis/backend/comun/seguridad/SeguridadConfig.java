@@ -16,6 +16,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import pe.miskythanis.backend.comun.PropiedadesApp;
+import pe.miskythanis.backend.comun.antispam.FormularioAntispam;
 
 /**
  * Seguridad de la API.
@@ -50,7 +51,7 @@ class SeguridadConfig {
 						.requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/tienda/estado").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/catalogo/**").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/v1/distritos").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/v1/distritos", "/api/v1/antispam/formulario").permitAll()
 						// Tienda: públicas, pero si llega un token válido el pedido se hace "con sesión".
 						.requestMatchers(HttpMethod.POST, "/api/v1/carrito/validar", "/api/v1/pedidos",
 								"/api/v1/pedidos/consultar", "/api/v1/pedidos/seguimiento/*/cancelar").permitAll()
@@ -78,7 +79,9 @@ class SeguridadConfig {
 		var cors = new CorsConfiguration();
 		cors.setAllowedOrigins(propiedades.cors().origenes());
 		cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-		cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+		cors.setAllowedHeaders(List.of("Authorization", "Content-Type", FormularioAntispam.ENCABEZADO_TOKEN,
+				FormularioAntispam.ENCABEZADO_TRAMPA));
+		cors.setExposedHeaders(List.of("Retry-After"));
 		cors.setAllowCredentials(true); // la cookie de renovación viaja en /auth
 		cors.setMaxAge(3600L);
 
