@@ -26,6 +26,7 @@ public class PlantillasCorreo {
 		return switch (plantilla) {
 			case VERIFICACION_EMAIL -> verificacion(datos);
 			case RESET_PASSWORD -> restablecer(datos);
+			case PEDIDO_RECIBIDO -> pedidoRecibido(datos);
 		};
 	}
 
@@ -75,7 +76,57 @@ public class PlantillasCorreo {
 						Misky Thani's — Unidos en familia, unidos en cada cucharada""".formatted(nombre, parrafo, enlace));
 	}
 
+	private CorreoRenderizado pedidoRecibido(Map<String, Object> datos) {
+		var nombre = texto(datos, "nombre");
+		var codigo = texto(datos, "codigo");
+		var detalle = texto(datos, "detalle");
+		var total = texto(datos, "total");
+		var distrito = texto(datos, "distrito");
+		var enlace = texto(datos, "enlace");
+		var asunto = "Recibimos tu pedido " + codigo + " — Misky Thani's";
+		var parrafo = "Recibimos tu pedido " + codigo + ". Te escribiremos por WhatsApp para confirmarlo y "
+				+ "coordinar el delivery a " + distrito + ".";
+
+		var filas = new StringBuilder();
+		for (var linea : detalle.split("\n")) {
+			filas.append("<tr><td style=\"padding:4px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:")
+					.append(TEXTO).append(";\">").append(HtmlUtils.htmlEscape(linea)).append("</td></tr>");
+		}
+		var bloque = """
+				<tr><td style="padding:0 28px 20px;">
+				<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="border-top:1px solid %s;border-bottom:1px solid %s;padding:8px 0;">%s
+				<tr><td style="padding:8px 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:%s;">Total: %s</td></tr>
+				<tr><td style="padding:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:%s;">Delivery: a coordinar por WhatsApp</td></tr>
+				</table>
+				</td></tr>""".formatted(BORDE, BORDE, filas, VERDE_900, HtmlUtils.htmlEscape(total), TEXTO_SUAVE);
+
+		return new CorreoRenderizado(asunto,
+				html("¡Gracias, " + nombre + "!", parrafo, bloque, "Ver mi pedido", enlace,
+						"Guarda este correo: con el enlace puedes ver en qué estado está tu pedido."),
+				"""
+						¡Gracias, %s!
+
+						%s
+
+						%s
+
+						Total: %s
+						Delivery: a coordinar por WhatsApp
+
+						Sigue tu pedido aquí:
+						%s
+
+						Misky Thani's — Unidos en familia, unidos en cada cucharada""".formatted(
+						nombre, parrafo, detalle, total, enlace));
+	}
+
 	private static String html(String titulo, String parrafo, String textoBoton, String enlace, String nota) {
+		return html(titulo, parrafo, "", textoBoton, enlace, nota);
+	}
+
+	/** @param bloqueHtml HTML ya escapado que va debajo del párrafo (puede ser vacío) */
+	private static String html(String titulo, String parrafo, String bloqueHtml, String textoBoton, String enlace,
+			String nota) {
 		var e = (java.util.function.Function<String, String>) HtmlUtils::htmlEscape;
 		return """
 				<!doctype html>
@@ -86,6 +137,7 @@ public class PlantillasCorreo {
 				<tr><td style="padding:28px 28px 8px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:bold;color:%s;">Misky Thani's</td></tr>
 				<tr><td style="padding:8px 28px;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:%s;">%s</td></tr>
 				<tr><td style="padding:8px 28px 20px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:%s;">%s</td></tr>
+				%s
 				<tr><td align="center" style="padding:0 28px 24px;">
 				<a href="%s" style="display:inline-block;background:%s;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;padding:12px 24px;border-radius:999px;">%s</a>
 				</td></tr>
@@ -95,7 +147,7 @@ public class PlantillasCorreo {
 				</table>
 				</td></tr></table>
 				</body></html>""".formatted(
-				CREMA, CREMA, BORDE, VERDE_900, VERDE_900, e.apply(titulo), TEXTO, e.apply(parrafo),
+				CREMA, CREMA, BORDE, VERDE_900, VERDE_900, e.apply(titulo), TEXTO, e.apply(parrafo), bloqueHtml,
 				e.apply(enlace), VERDE_700, e.apply(textoBoton), TEXTO_SUAVE, e.apply(enlace),
 				TEXTO_SUAVE, e.apply(nota), BORDE, DURAZNO);
 	}
