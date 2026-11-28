@@ -48,6 +48,12 @@ public class ServicioCuenta {
 		return Sesiones.perfil(buscar(usuarioId));
 	}
 
+	/** Correos de los administradores activos, para avisarles de cada pedido nuevo. */
+	@Transactional(readOnly = true)
+	public java.util.List<String> correosDeAdministradores() {
+		return usuarios.correosDeAdministradores();
+	}
+
 	public PerfilUsuario cambiarNombre(Long usuarioId, String nombre) {
 		var usuario = buscar(usuarioId);
 		usuario.cambiarNombre(nombre.trim(), OffsetDateTime.now(reloj));
