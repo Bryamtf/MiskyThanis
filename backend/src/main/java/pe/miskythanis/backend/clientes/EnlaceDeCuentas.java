@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import pe.miskythanis.backend.clientes.datos.Cliente;
 import pe.miskythanis.backend.clientes.datos.ClienteRepositorio;
 import pe.miskythanis.backend.comun.error.ErrorNegocio;
+import pe.miskythanis.backend.usuarios.NombreCambiado;
 import pe.miskythanis.backend.usuarios.UsuarioRegistrado;
 
 /**
@@ -49,6 +50,17 @@ class EnlaceDeCuentas {
 		// Ya existe un invitado con ese celular: el historial se une cuando el admin confirme
 		// el primer pedido hecho con esta sesión.
 		cliente.marcarUnionPendiente(evento.usuarioId(), ahora);
+	}
+
+	/**
+	 * El dueño cambió su nombre en "Mis datos": el cliente enlazado lo copia, así el
+	 * checkout precarga el nombre nuevo. Un invitado que espera la unión no se toca (sus
+	 * datos todavía no son de esta cuenta).
+	 */
+	@EventListener
+	void alCambiarNombre(NombreCambiado evento) {
+		repositorio.findByUsuarioId(evento.usuarioId()).ifPresent(cliente -> cliente.actualizarDatos(evento.nombre(),
+				cliente.getDistritoId(), cliente.getDireccion(), cliente.getReferencia(), OffsetDateTime.now(reloj)));
 	}
 
 	private static ErrorNegocio telefonoYaRegistrado() {
