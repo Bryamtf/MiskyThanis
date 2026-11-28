@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import pe.miskythanis.backend.comun.web.Nulable;
 
 /** Peticiones y respuestas del panel de admin para el catálogo. */
 public final class VistasAdmin {
@@ -78,7 +79,7 @@ public final class VistasAdmin {
 			String categoria,
 			boolean activo,
 			boolean destacado,
-			String miniatura,
+			@Nulable String miniatura,
 			int variantes,
 			int stockTotal,
 			boolean conStockBajo) {
@@ -91,7 +92,7 @@ public final class VistasAdmin {
 			Long id,
 			String nombre,
 			String slug,
-			String descripcion,
+			@Nulable String descripcion,
 			CategoriaAdmin categoria,
 			boolean destacado,
 			boolean activo,
@@ -103,8 +104,8 @@ public final class VistasAdmin {
 	/** @param vendible si hoy aparece en la tienda (todo activo: variante, producto, categoría, sabor, presentación) */
 	public record VarianteAdmin(
 			Long id,
-			SaborAdmin sabor,
-			PresentacionAdmin presentacion,
+			@Nulable SaborAdmin sabor,
+			@Nulable PresentacionAdmin presentacion,
 			String descripcion,
 			String sku,
 			BigDecimal precio,

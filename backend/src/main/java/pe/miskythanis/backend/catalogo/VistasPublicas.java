@@ -2,6 +2,7 @@ package pe.miskythanis.backend.catalogo;
 
 import java.math.BigDecimal;
 import java.util.List;
+import pe.miskythanis.backend.comun.web.Nulable;
 
 /** Respuestas de la tienda pública. Nunca incluyen el stock exacto, solo la disponibilidad. */
 public final class VistasPublicas {
@@ -41,7 +42,7 @@ public final class VistasPublicas {
 			String slug,
 			String nombre,
 			CategoriaPublica categoria,
-			Imagen imagen,
+			@Nulable Imagen imagen,
 			BigDecimal precioDesde,
 			boolean precioUnico,
 			Disponibilidad disponibilidad,
@@ -53,7 +54,7 @@ public final class VistasPublicas {
 			Long id,
 			String slug,
 			String nombre,
-			String descripcion,
+			@Nulable String descripcion,
 			CategoriaPublica categoria,
 			List<Imagen> imagenes,
 			List<VariantePublica> variantes,
@@ -67,8 +68,8 @@ public final class VistasPublicas {
 	/** @param descripcion por ejemplo "Fresa · 1 L" */
 	public record VariantePublica(
 			Long id,
-			SaborPublico sabor,
-			PresentacionPublica presentacion,
+			@Nulable SaborPublico sabor,
+			@Nulable PresentacionPublica presentacion,
 			String descripcion,
 			BigDecimal precio,
 			Disponibilidad disponibilidad) {
