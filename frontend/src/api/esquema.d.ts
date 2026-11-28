@@ -1441,6 +1441,7 @@ export interface components {
             /** Format: date-time */
             proximaApertura: string | null;
             pedidoMinimo: number;
+            whatsappTienda: string | null;
         };
         MiPedidoResumen: {
             codigo: string;
@@ -1509,6 +1510,8 @@ export interface components {
             disponibilidad: "DISPONIBLE" | "ULTIMAS_UNIDADES" | "AGOTADO";
             destacado: boolean;
             nuevo: boolean;
+            /** Format: int64 */
+            varianteUnicaId: number | null;
         };
         PresentacionPublica: {
             /** Format: int64 */

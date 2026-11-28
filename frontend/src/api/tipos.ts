@@ -10,8 +10,27 @@ type Esquemas = components["schemas"]
 // Cuenta
 export type PerfilUsuario = Esquemas["PerfilUsuario"]
 export type SesionRespuesta = Esquemas["SesionRespuesta"]
+export type ContactoCuenta = Esquemas["ContactoCuenta"]
 
 // Tienda
 export type EstadoTienda = Esquemas["EstadoTiendaRespuesta"]
 export type Distrito = Esquemas["DistritoVista"]
 export type TokenFormulario = Esquemas["TokenFormulario"]
+
+// Catálogo
+export type CategoriaPublica = Esquemas["CategoriaPublica"]
+export type ProductoTarjeta = Esquemas["ProductoTarjeta"]
+export type PaginaProductos = Esquemas["PaginaProductoTarjeta"]
+export type ProductoDetalle = Esquemas["ProductoDetalle"]
+export type VariantePublica = Esquemas["VariantePublica"]
+export type Disponibilidad = VariantePublica["disponibilidad"]
+
+// Carrito y pedidos
+export type CarritoValidado = Esquemas["CarritoValidado"]
+export type ItemValidado = Esquemas["ItemValidado"]
+export type ProblemaItem = ItemValidado["problemas"][number]
+export type PedidoSolicitud = Esquemas["PedidoSolicitud"]
+export type PedidoCreado = Esquemas["PedidoCreado"]
+export type SeguimientoVista = Esquemas["SeguimientoVista"]
+export type EstadoPedido = SeguimientoVista["estado"]
+export type ConsultaRespuesta = Esquemas["ConsultaRespuesta"]
