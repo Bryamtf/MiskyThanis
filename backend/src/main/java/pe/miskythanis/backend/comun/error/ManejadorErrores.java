@@ -33,7 +33,11 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
 		var problema = ProblemDetail.forStatusAndDetail(e.getEstado(), e.getMessage());
 		problema.setProperty("codigo", e.getCodigo());
 		e.getExtras().forEach(problema::setProperty);
-		return ResponseEntity.status(e.getEstado()).body(problema);
+		var respuesta = ResponseEntity.status(e.getEstado());
+		if (e instanceof DemasiadasSolicitudes limite) {
+			respuesta.header(HttpHeaders.RETRY_AFTER, Long.toString(limite.getSegundosParaReintentar()));
+		}
+		return respuesta.body(problema);
 	}
 
 	/** Dos personas (o pestañas) cambiaron lo mismo a la vez; la segunda debe reintentar. */
