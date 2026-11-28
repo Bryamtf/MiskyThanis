@@ -3,6 +3,7 @@ package pe.miskythanis.backend.stock;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -87,6 +88,36 @@ public class Inventario {
 			registrar(variante, TipoMovimiento.DEVOLUCION, cantidades.get(variante.getId()), pedidoId, usuarioId,
 					null);
 		}
+	}
+
+	/**
+	 * Cancelación de un pedido que ya salió, con el producto perdido. El stock no cambia
+	 * (ya se descontó al confirmar), pero queda el registro: una {@code DEVOLUCION} y una
+	 * {@code MERMA} por la misma cantidad, para que la pérdida aparezca en el historial.
+	 */
+	public void registrarPerdidaDePedido(Long pedidoId, Map<Long, Integer> cantidades, Long usuarioId, String nota) {
+		var bloqueadas = variantes.bloquear(cantidades.keySet());
+		if (bloqueadas.size() != cantidades.size()) {
+			throw new IllegalStateException("Alguna variante del pedido " + pedidoId + " ya no existe");
+		}
+		for (var variante : bloqueadas) {
+			var cantidad = cantidades.get(variante.getId());
+			registrar(variante, TipoMovimiento.DEVOLUCION, cantidad, pedidoId, usuarioId, nota);
+			registrar(variante, TipoMovimiento.MERMA, -cantidad, pedidoId, usuarioId, nota);
+		}
+	}
+
+	/**
+	 * Stock actual de cada variante, sin bloquear. Las que no existen no aparecen.
+	 * Uso interno del sistema: al cliente nunca se le muestra la cantidad exacta.
+	 */
+	@Transactional(readOnly = true)
+	public Map<Long, Integer> stockActual(Collection<Long> varianteIds) {
+		if (varianteIds.isEmpty()) {
+			return Map.of();
+		}
+		return variantes.findByIdIn(varianteIds).stream()
+				.collect(Collectors.toMap(VarianteStock::getId, VarianteStock::getStock));
 	}
 
 	// --- Para el admin ------------------------------------------------------------
