@@ -19,6 +19,7 @@
 		<spring-modulith.version>2.1.2</spring-modulith.version>
 		<cloudinary.version>2.6.0</cloudinary.version>
 		<springdoc.version>3.2.0</springdoc.version>
+		<bucket4j.version>8.14.0</bucket4j.version>
 	</properties>
 
 	<dependencies>
@@ -47,7 +48,7 @@
 			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
 		</dependency>
 
-		<!-- Cliente HTTP (Resend, Turnstile) -->
+		<!-- Cliente HTTP (Resend) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-restclient</artifactId>
@@ -77,6 +78,17 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Anti-spam: límites de peticiones en memoria -->
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>${bucket4j.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
 		</dependency>
 
 		<!-- Operación -->
