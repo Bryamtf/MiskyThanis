@@ -14,7 +14,7 @@ import pe.miskythanis.backend.clientes.AdminClientes;
 import pe.miskythanis.backend.clientes.Clientes;
 import pe.miskythanis.backend.clientes.VistasClientes.CambioTelefonoSolicitud;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteDetalleAdmin;
-import pe.miskythanis.backend.clientes.VistasClientes.ClienteEdicion;
+import pe.miskythanis.backend.clientes.VistasClientes.EdicionClienteSolicitud;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteResumenAdmin;
 import pe.miskythanis.backend.clientes.VistasClientes.ContactoCuenta;
 import pe.miskythanis.backend.clientes.VistasClientes.DireccionSolicitud;
@@ -70,7 +70,7 @@ class ClientesControlador {
 	}
 
 	@PutMapping("/api/v1/admin/clientes/{id}")
-	ClienteDetalleAdmin editar(@PathVariable Long id, @Valid @RequestBody ClienteEdicion edicion) {
+	ClienteDetalleAdmin editar(@PathVariable Long id, @Valid @RequestBody EdicionClienteSolicitud edicion) {
 		return admin.editar(id, edicion);
 	}
 
