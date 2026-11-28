@@ -26,6 +26,11 @@ class TextosPedido {
 		return app.enlaceFrontend("/seguimiento/" + pedido.getTokenSeguimiento());
 	}
 
+	/** El pedido en el panel del admin (para el correo de aviso). */
+	String panelUrl(Pedido pedido) {
+		return app.enlaceFrontend("/admin/pedidos/" + pedido.getId());
+	}
+
 	/** El mensaje que el cliente envía a la tienda al terminar el checkout. */
 	String whatsappPedido(Pedido pedido, String distrito, String whatsappTienda) {
 		var detalle = pedido.getItems().stream()

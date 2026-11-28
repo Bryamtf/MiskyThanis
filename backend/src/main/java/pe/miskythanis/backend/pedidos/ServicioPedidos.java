@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -151,6 +152,7 @@ public class ServicioPedidos {
 		if (identidad.email() != null) {
 			enviarCorreo(pedido, distrito.nombre());
 		}
+		avisarAdministradores(pedido, distrito.nombre());
 		var respuesta = new PedidoCreado(pedido.getCodigo(), pedido.getTotal(),
 				textos.whatsappPedido(pedido, distrito.nombre(), whatsappTienda), pedido.getTokenSeguimiento(),
 				textos.seguimientoUrl(pedido),
@@ -262,6 +264,27 @@ public class ServicioPedidos {
 				"total", TextosPedido.soles(pedido.getTotal()),
 				"distrito", distrito,
 				"enlace", textos.seguimientoUrl(pedido)));
+	}
+
+	/** Correo a cada admin: llegó un pedido por confirmar (además del WhatsApp del cliente). */
+	private void avisarAdministradores(Pedido pedido, String distrito) {
+		var detalle = pedido.getItems().stream()
+				.map(i -> i.getCantidad() + " × " + i.nombreCompleto() + ": " + TextosPedido.soles(i.getSubtotal()))
+				.collect(Collectors.joining("\n"));
+		var direccion = Stream.of(pedido.getDireccion(), pedido.getReferencia())
+				.filter(StringUtils::hasText).collect(Collectors.joining(" · "));
+		var datos = Map.<String, Object>of(
+				"codigo", pedido.getCodigo(),
+				"nombre", pedido.getNombreContacto(),
+				"telefono", pedido.getTelefonoContacto(),
+				"distrito", distrito,
+				"direccion", direccion,
+				"detalle", detalle,
+				"total", TextosPedido.soles(pedido.getTotal()),
+				"nota", pedido.getNota() == null ? "" : pedido.getNota(),
+				"enlace", textos.panelUrl(pedido));
+		cuentas.correosDeAdministradores()
+				.forEach(correo -> correos.encolar(correo, PlantillaCorreo.PEDIDO_NUEVO_ADMIN, datos));
 	}
 
 	private Pedido porToken(String token) {
