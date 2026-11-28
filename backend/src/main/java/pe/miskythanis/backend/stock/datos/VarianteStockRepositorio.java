@@ -21,6 +21,9 @@ public interface VarianteStockRepositorio extends JpaRepository<VarianteStock, L
 
 	List<VarianteStock> findByIdIn(Collection<Long> ids);
 
+	/** Todas las variantes activas (la pantalla de stock del panel). */
+	List<VarianteStock> findByActivoTrue();
+
 	/** Variantes activas con stock en el mínimo o por debajo (incluye las agotadas). */
 	@Query("select v from VarianteStock v where v.activo = true and v.stock <= v.stockMinimo order by v.stock, v.id")
 	List<VarianteStock> conStockBajo();

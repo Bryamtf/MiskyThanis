@@ -21,6 +21,7 @@ import pe.miskythanis.backend.stock.Inventario;
 import pe.miskythanis.backend.stock.VistasStock.MovimientoSolicitud;
 import pe.miskythanis.backend.stock.VistasStock.MovimientoVista;
 import pe.miskythanis.backend.stock.VistasStock.StockBajo;
+import pe.miskythanis.backend.stock.VistasStock.StockVariante;
 
 /** Admin: movimientos manuales de stock y alertas de stock bajo. */
 @RestController
@@ -33,7 +34,10 @@ class AdminStockControlador {
 		this.inventario = inventario;
 	}
 
-	/** ENTRADA, AJUSTE o MERMA. Los botones − / + del celular envían AJUSTE con -1 / +1. */
+	/**
+	 * ENTRADA, AJUSTE o MERMA. En el celular, los toques de − / + se acumulan en pantalla y se
+	 * guardan como un solo AJUSTE con la diferencia (por ejemplo +5).
+	 */
 	@PostMapping("/variantes/{id}/stock")
 	@ResponseStatus(HttpStatus.CREATED)
 	MovimientoVista registrar(@PathVariable Long id, @Valid @RequestBody MovimientoSolicitud solicitud,
@@ -47,6 +51,12 @@ class AdminStockControlador {
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "20") int size) {
 		return inventario.movimientos(id, Paginacion.de(page, size));
+	}
+
+	/** Todas las variantes activas con su stock (pantalla de stock del panel). */
+	@GetMapping("/stock")
+	List<StockVariante> listado(@RequestParam(required = false) String q) {
+		return inventario.listado(q);
 	}
 
 	@GetMapping("/stock/bajo")
