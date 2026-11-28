@@ -27,6 +27,9 @@ app:
     proveedor: consola # los correos se escriben en el log, con su enlace
   imagenes:
     carpeta: misky-thanis/dev
+  antispam:
+    # Solo para desarrollo. En producción se usa la variable ANTISPAM_SECRETO.
+    secreto: dev-antispam-0b9f3c7e5a1d4f8b9c2e6a7d3f1b5c8e
 
 logging:
   level:

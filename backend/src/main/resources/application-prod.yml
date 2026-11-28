@@ -22,6 +22,8 @@ app:
       password: ${ADMIN_PASSWORD:}
   imagenes:
     carpeta: misky-thanis/prod
+  antispam:
+    secreto: ${ANTISPAM_SECRETO} # openssl rand -base64 48
   correo:
     proveedor: resend
     remitente: ${CORREO_REMITENTE} # p. ej. Misky Thani's <hola@<dominio>>

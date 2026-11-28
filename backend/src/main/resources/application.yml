@@ -35,7 +35,10 @@ spring:
 server:
   port: ${PORT:8080} # Render inyecta PORT
   shutdown: graceful
-  forward-headers-strategy: framework # IP real y esquema detrás del proxy de Render
+  # IP real detrás del proxy de Render. "native" usa el RemoteIpValve de Tomcat: recorre
+  # X-Forwarded-For de derecha a izquierda saltando los proxies internos (IP privadas), así
+  # el cliente no puede inventarse una IP escribiendo su propio X-Forwarded-For.
+  forward-headers-strategy: native
   error:
     include-stacktrace: never
 
@@ -57,3 +60,19 @@ app:
   imagenes:
     cloudinary-url: ${CLOUDINARY_URL:} # en desarrollo viene del .env; en Render, de sus variables
     max-por-producto: 6
+  antispam:
+    tiempo-minimo: PT3S # un formulario enviado antes no lo llenó una persona
+    vigencia-formulario: PT2H
+    # "capacidad" peticiones cada "periodo"; al terminar el periodo se recargan todas.
+    limites:
+      pedidos-ip: { capacidad: 3, periodo: PT10M }
+      pedidos-celular: { capacidad: 5, periodo: P1D }
+      consultar-ip: { capacidad: 5, periodo: PT15M }
+      login: { capacidad: 5, periodo: PT15M } # por IP + correo
+      registro-ip: { capacidad: 5, periodo: PT1H }
+      olvide-correo: { capacidad: 3, periodo: PT1H }
+      reenviar-correo: { capacidad: 3, periodo: PT1H }
+      refresh-ip: { capacidad: 30, periodo: PT1M }
+      carrito-ip: { capacidad: 60, periodo: PT1M }
+      seguimiento-ip: { capacidad: 60, periodo: PT1M }
+      cancelar-ip: { capacidad: 10, periodo: PT1H }
