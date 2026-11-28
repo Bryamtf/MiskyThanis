@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Identidad visual de Misky Thani's (docs/fase1-diseno.md, sección 3).
+ * Proporción: 60 % crema y blanco, 30 % verdes, 10 % fruta.
+ * Los componentes de shadcn usan las variables de :root; las clases propias de la marca
+ * (bg-verde-700, text-fresa, font-script…) salen de @theme.
+ */
+
+@theme {
+  --color-verde-900: #1b3d24; /* títulos */
+  --color-verde-700: #2f6b3a; /* primario, botones */
+  --color-verde-500: #4e8b4f;
+  --color-verde-300: #a9c9a0;
+  --color-verde-100: #e6efe3; /* fondos suaves */
+  --color-crema: #faf7f0; /* fondo */
+  --color-borde: #e7e2d6;
+  --color-texto: #26261f;
+  --color-texto-suave: #6b6b60;
+  --color-fresa: #c93a44; /* Nuevo, Agotado, error */
+  --color-durazno: #b7795a; /* frases en cursiva */
+  --color-mango: #e0a030; /* avisos */
+  --color-kiwi: #8dc63f;
+  --color-arandano: #3b5ba9; /* información */
+
+  --font-script: "Dancing Script Variable", cursive; /* solo frases cortas y grandes */
+}
+
+@theme inline {
+  --font-heading: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Nunito Variable", system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Solo tema claro: la tienda no tiene modo oscuro en la fase 1. */
+:root {
+  --background: #faf7f0; /* crema */
+  --foreground: #26261f;
+  --card: #ffffff;
+  --card-foreground: #26261f;
+  --popover: #ffffff;
+  --popover-foreground: #26261f;
+  --primary: #2f6b3a; /* verde 700 */
+  --primary-foreground: #ffffff;
+  --secondary: #e6efe3; /* verde 100 */
+  --secondary-foreground: #1b3d24;
+  --muted: #f1ede3;
+  --muted-foreground: #6b6b60; /* 5,2:1 sobre crema */
+  --accent: #e6efe3;
+  --accent-foreground: #1b3d24;
+  --destructive: #c93a44; /* fresa */
+  --border: #e7e2d6;
+  --input: #e7e2d6;
+  --ring: #4e8b4f;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading text-verde-900;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
