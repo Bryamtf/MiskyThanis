@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import pe.miskythanis.backend.comun.web.Nulable;
 
 /** Peticiones y respuestas de stock (solo admin). */
 public final class VistasStock {
@@ -28,9 +29,9 @@ public final class VistasStock {
 			TipoMovimiento tipo,
 			int cantidad,
 			int stockResultante,
-			Long pedidoId,
-			Long usuarioId,
-			String nota,
+			@Nulable Long pedidoId,
+			@Nulable Long usuarioId,
+			@Nulable String nota,
 			OffsetDateTime creadoEn) {
 	}
 
@@ -40,7 +41,7 @@ public final class VistasStock {
 			String producto,
 			String variante,
 			String sku,
-			String miniatura,
+			@Nulable String miniatura,
 			int stock,
 			int stockMinimo,
 			boolean vendible) {

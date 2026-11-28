@@ -1,6 +1,7 @@
 package pe.miskythanis.backend.configuracion;
 
 import java.time.OffsetDateTime;
+import pe.miskythanis.backend.comun.web.Nulable;
 
 /**
  * Si la tienda acepta pedidos en este momento y por qué.
@@ -11,8 +12,8 @@ import java.time.OffsetDateTime;
 public record EstadoTienda(
 		boolean abierta,
 		Motivo motivo,
-		OffsetDateTime cierraA,
-		OffsetDateTime proximaApertura) {
+		@Nulable OffsetDateTime cierraA,
+		@Nulable OffsetDateTime proximaApertura) {
 
 	public enum Motivo {
 		EN_HORARIO,

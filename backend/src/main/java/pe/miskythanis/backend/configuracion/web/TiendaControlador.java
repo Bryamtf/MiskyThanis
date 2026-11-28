@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import pe.miskythanis.backend.configuracion.ConfiguracionTienda;
 import pe.miskythanis.backend.configuracion.EstadoTienda;
+import pe.miskythanis.backend.comun.web.Nulable;
 
 @RestController
 @RequestMapping("/api/v1/tienda")
@@ -35,8 +36,8 @@ class TiendaControlador {
 	record EstadoTiendaRespuesta(
 			boolean abierta,
 			EstadoTienda.Motivo motivo,
-			OffsetDateTime cierraA,
-			OffsetDateTime proximaApertura,
+			@Nulable OffsetDateTime cierraA,
+			@Nulable OffsetDateTime proximaApertura,
 			BigDecimal pedidoMinimo) {
 	}
 

@@ -16,6 +16,7 @@ import jakarta.validation.constraints.Size;
 import pe.miskythanis.backend.catalogo.Disponibilidad;
 import pe.miskythanis.backend.clientes.VistasClientes;
 import pe.miskythanis.backend.usuarios.SesionRespuesta;
+import pe.miskythanis.backend.comun.web.Nulable;
 
 /** Peticiones y respuestas de carrito y pedidos. */
 public final class VistasPedidos {
@@ -57,14 +58,14 @@ public final class VistasPedidos {
 	 */
 	public record ItemValidado(
 			Long varianteId,
-			Long productoId,
-			String producto,
-			String slug,
-			String variante,
-			String miniatura,
-			BigDecimal precioUnitario,
+			@Nulable Long productoId,
+			@Nulable String producto,
+			@Nulable String slug,
+			@Nulable String variante,
+			@Nulable String miniatura,
+			@Nulable BigDecimal precioUnitario,
 			int cantidad,
-			BigDecimal subtotal,
+			@Nulable BigDecimal subtotal,
 			Disponibilidad disponibilidad,
 			List<ProblemaItem> problemas) {
 	}
@@ -81,7 +82,7 @@ public final class VistasPedidos {
 			BigDecimal pedidoMinimo,
 			boolean cumplePedidoMinimo,
 			boolean tiendaAbierta,
-			OffsetDateTime proximaApertura,
+			@Nulable OffsetDateTime proximaApertura,
 			int maximoPorProducto,
 			boolean valido) {
 	}
@@ -138,7 +139,7 @@ public final class VistasPedidos {
 			String whatsappUrl,
 			String tokenSeguimiento,
 			String seguimientoUrl,
-			SesionRespuesta sesion) {
+			@Nulable SesionRespuesta sesion) {
 	}
 
 	// --- Seguimiento y Mis pedidos ----------------------------------------------------
@@ -168,15 +169,15 @@ public final class VistasPedidos {
 			BigDecimal subtotal,
 			BigDecimal total,
 			OffsetDateTime creadoEn,
-			OffsetDateTime confirmadoEn,
-			OffsetDateTime enCaminoEn,
-			OffsetDateTime entregadoEn,
-			OffsetDateTime canceladoEn,
-			CanceladoPor canceladoPor,
-			String motivoCancelacion,
+			@Nulable OffsetDateTime confirmadoEn,
+			@Nulable OffsetDateTime enCaminoEn,
+			@Nulable OffsetDateTime entregadoEn,
+			@Nulable OffsetDateTime canceladoEn,
+			@Nulable CanceladoPor canceladoPor,
+			@Nulable String motivoCancelacion,
 			boolean puedeCancelar,
-			String whatsappUrl,
-			String contactoTiendaUrl) {
+			@Nulable String whatsappUrl,
+			@Nulable String contactoTiendaUrl) {
 	}
 
 	/** Respaldo del enlace secreto: código + celular. */
@@ -202,16 +203,16 @@ public final class VistasPedidos {
 			EstadoPedido estado,
 			BigDecimal total,
 			int unidades,
-			String primerProducto,
+			@Nulable String primerProducto,
 			int productos,
 			OffsetDateTime creadoEn) {
 	}
 
 	public record MiPedidoDetalle(
 			SeguimientoVista pedido,
-			String direccion,
-			String referencia,
-			String nota,
+			@Nulable String direccion,
+			@Nulable String referencia,
+			@Nulable String nota,
 			String tokenSeguimiento) {
 	}
 
@@ -246,7 +247,7 @@ public final class VistasPedidos {
 			BigDecimal total,
 			int unidades,
 			boolean conCuenta,
-			Boolean stockSuficiente,
+			@Nulable Boolean stockSuficiente,
 			boolean uniraHistorial,
 			OffsetDateTime creadoEn) {
 	}
@@ -259,15 +260,15 @@ public final class VistasPedidos {
 			BigDecimal precioUnitario,
 			int cantidad,
 			BigDecimal subtotal,
-			Integer stockActual,
+			@Nulable Integer stockActual,
 			boolean alcanza) {
 	}
 
 	public record HistorialVista(
-			EstadoPedido estadoAnterior,
+			@Nulable EstadoPedido estadoAnterior,
 			EstadoPedido estadoNuevo,
-			Long usuarioId,
-			String nota,
+			@Nulable Long usuarioId,
+			@Nulable String nota,
 			OffsetDateTime creadoEn) {
 	}
 
@@ -276,27 +277,27 @@ public final class VistasPedidos {
 			String codigo,
 			EstadoPedido estado,
 			Long clienteId,
-			Long usuarioId,
+			@Nulable Long usuarioId,
 			String nombreContacto,
 			String telefonoContacto,
-			String emailContacto,
+			@Nulable String emailContacto,
 			Long distritoId,
 			String distrito,
-			String direccion,
-			String referencia,
-			String nota,
+			@Nulable String direccion,
+			@Nulable String referencia,
+			@Nulable String nota,
 			List<ItemAdmin> items,
 			BigDecimal subtotal,
 			BigDecimal total,
-			String ipOrigen,
+			@Nulable String ipOrigen,
 			OffsetDateTime creadoEn,
-			OffsetDateTime confirmadoEn,
-			OffsetDateTime enCaminoEn,
-			OffsetDateTime entregadoEn,
-			OffsetDateTime canceladoEn,
-			CanceladoPor canceladoPor,
-			String motivoCancelacion,
-			Boolean stockSuficiente,
+			@Nulable OffsetDateTime confirmadoEn,
+			@Nulable OffsetDateTime enCaminoEn,
+			@Nulable OffsetDateTime entregadoEn,
+			@Nulable OffsetDateTime canceladoEn,
+			@Nulable CanceladoPor canceladoPor,
+			@Nulable String motivoCancelacion,
+			@Nulable Boolean stockSuficiente,
 			boolean uniraHistorial,
 			List<AccionPedido> acciones,
 			String whatsappClienteUrl,
