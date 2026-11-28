@@ -34,3 +34,8 @@ export type PedidoCreado = Esquemas["PedidoCreado"]
 export type SeguimientoVista = Esquemas["SeguimientoVista"]
 export type EstadoPedido = SeguimientoVista["estado"]
 export type ConsultaRespuesta = Esquemas["ConsultaRespuesta"]
+
+// Mi cuenta
+export type MiPedidoResumen = Esquemas["MiPedidoResumen"]
+export type PaginaMisPedidos = Esquemas["PaginaMiPedidoResumen"]
+export type MiPedidoDetalle = Esquemas["MiPedidoDetalle"]
