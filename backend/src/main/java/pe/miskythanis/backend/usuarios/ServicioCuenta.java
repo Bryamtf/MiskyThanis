@@ -3,6 +3,7 @@ package pe.miskythanis.backend.usuarios;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,15 +29,17 @@ public class ServicioCuenta {
 	private final PasswordEncoder passwords;
 	private final Sesiones sesiones;
 	private final CorreosDeCuenta correos;
+	private final ApplicationEventPublisher eventos;
 	private final Clock reloj;
 
 	ServicioCuenta(UsuarioRepositorio usuarios, TokenUsuarioRepositorio tokens, PasswordEncoder passwords,
-			Sesiones sesiones, CorreosDeCuenta correos, Clock reloj) {
+			Sesiones sesiones, CorreosDeCuenta correos, ApplicationEventPublisher eventos, Clock reloj) {
 		this.usuarios = usuarios;
 		this.tokens = tokens;
 		this.passwords = passwords;
 		this.sesiones = sesiones;
 		this.correos = correos;
+		this.eventos = eventos;
 		this.reloj = reloj;
 	}
 
@@ -48,6 +51,7 @@ public class ServicioCuenta {
 	public PerfilUsuario cambiarNombre(Long usuarioId, String nombre) {
 		var usuario = buscar(usuarioId);
 		usuario.cambiarNombre(nombre.trim(), OffsetDateTime.now(reloj));
+		eventos.publishEvent(new NombreCambiado(usuarioId, usuario.getNombre()));
 		return Sesiones.perfil(usuario);
 	}
 
