@@ -1,5 +1,6 @@
 package pe.miskythanis.backend.clientes;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 import jakarta.validation.constraints.NotBlank;
@@ -68,6 +69,37 @@ public final class VistasClientes {
 
 	// --- Admin --------------------------------------------------------------------
 
+	/** Orden de la lista de clientes del admin. */
+	public enum OrdenClientes {
+		/** Los que pidieron más recientemente (en cualquier estado) primero. */
+		ULTIMO_PEDIDO,
+		/** Mayor total gastado primero. */
+		GASTO,
+		/** Más pedidos entregados primero. */
+		PEDIDOS,
+		/** Los que compran más seguido primero; sin frecuencia (menos de 2 entregas) al final. */
+		FRECUENCIA
+	}
+
+	/**
+	 * Métricas de compra (vista {@code v_metricas_cliente}). Solo cuentan los pedidos entregados.
+	 *
+	 * @param frecuenciaDias promedio de días entre entregas; null con menos de 2
+	 * @param diasSinComprar días desde la última entrega, en hora de Lima; null si nunca compró
+	 * @param dormido        compra seguido y lleva más del doble de su frecuencia sin pedir:
+	 *                       buen momento para escribirle
+	 */
+	public record MetricasVista(
+			int pedidosEntregados,
+			BigDecimal totalGastado,
+			BigDecimal ticketPromedio,
+			OffsetDateTime primeraCompraEn,
+			OffsetDateTime ultimaCompraEn,
+			BigDecimal frecuenciaDias,
+			Integer diasSinComprar,
+			boolean dormido) {
+	}
+
 	public record ClienteResumenAdmin(
 			Long id,
 			String telefono,
@@ -76,7 +108,8 @@ public final class VistasClientes {
 			boolean tieneCuenta,
 			boolean unionPendiente,
 			OffsetDateTime ultimoPedidoEn,
-			OffsetDateTime creadoEn) {
+			OffsetDateTime creadoEn,
+			MetricasVista metricas) {
 	}
 
 	/**
@@ -94,7 +127,8 @@ public final class VistasClientes {
 			Long usuarioPendienteId,
 			String emailCuenta,
 			OffsetDateTime ultimoPedidoEn,
-			OffsetDateTime creadoEn) {
+			OffsetDateTime creadoEn,
+			MetricasVista metricas) {
 	}
 
 	public record ClienteEdicion(

@@ -17,6 +17,7 @@ import pe.miskythanis.backend.clientes.VistasClientes.CambioTelefonoSolicitud;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteDetalleAdmin;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteEdicion;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteResumenAdmin;
+import pe.miskythanis.backend.clientes.VistasClientes.OrdenClientes;
 import pe.miskythanis.backend.clientes.datos.Cliente;
 import pe.miskythanis.backend.clientes.datos.ClienteRepositorio;
 import pe.miskythanis.backend.comun.error.ErrorNegocio;
@@ -25,10 +26,7 @@ import pe.miskythanis.backend.comun.web.Pagina;
 import pe.miskythanis.backend.configuracion.Distritos;
 import pe.miskythanis.backend.usuarios.ServicioCuenta;
 
-/**
- * Clientes desde el panel. Las métricas (gasto, frecuencia) y los demás órdenes de la
- * lista llegan en la etapa 6 con la vista {@code v_metricas_cliente}.
- */
+/** Clientes desde el panel, con sus métricas de compra (vista {@code v_metricas_cliente}). */
 @Service
 @Transactional
 public class AdminClientes {
@@ -37,27 +35,37 @@ public class AdminClientes {
 	private final Distritos distritos;
 	private final ServicioCuenta cuentas;
 	private final ApplicationEventPublisher eventos;
+	private final ConsultaClientes consulta;
 	private final Clock reloj;
 
 	AdminClientes(ClienteRepositorio repositorio, Distritos distritos, ServicioCuenta cuentas,
-			ApplicationEventPublisher eventos, Clock reloj) {
+			ApplicationEventPublisher eventos, ConsultaClientes consulta, Clock reloj) {
 		this.repositorio = repositorio;
 		this.distritos = distritos;
 		this.cuentas = cuentas;
 		this.eventos = eventos;
+		this.consulta = consulta;
 		this.reloj = reloj;
 	}
 
-	/** Por celular o nombre; los que compraron más recientemente primero. */
+	/**
+	 * Lista con métricas, filtrada por celular o nombre.
+	 *
+	 * @param soloDormidos solo los que llevan más del doble de su frecuencia sin pedir
+	 */
 	@Transactional(readOnly = true)
-	public Pagina<ClienteResumenAdmin> listar(String q, Pageable pagina) {
+	public Pagina<ClienteResumenAdmin> listar(String q, OrdenClientes orden, boolean soloDormidos, Pageable pagina) {
 		var filtro = StringUtils.hasText(q) ? q.trim() : "";
-		var pagin = repositorio.buscar(filtro, pagina);
-		var nombres = distritos.nombres(pagin.getContent().stream()
-				.map(Cliente::getDistritoId).filter(Objects::nonNull).toList());
-		return Pagina.de(pagin, c -> new ClienteResumenAdmin(c.getId(), c.getTelefono(), c.getNombre(),
-				nombres.get(c.getDistritoId()), c.getUsuarioId() != null, c.getUsuarioPendienteId() != null,
-				c.getUltimoPedidoEn(), c.getCreadoEn()));
+		var filas = consulta.buscar(filtro, orden == null ? OrdenClientes.ULTIMO_PEDIDO : orden, soloDormidos,
+				pagina.getPageNumber(), pagina.getPageSize());
+		var total = consulta.contar(filtro, soloDormidos);
+		var nombres = distritos.nombres(filas.stream().map(ConsultaClientes.Fila::distritoId)
+				.filter(Objects::nonNull).distinct().toList());
+		var contenido = filas.stream().map(f -> new ClienteResumenAdmin(f.id(), f.telefono(), f.nombre(),
+				nombres.get(f.distritoId()), f.usuarioId() != null, f.usuarioPendienteId() != null, f.ultimoPedidoEn(),
+				f.creadoEn(), f.metricas())).toList();
+		var totalPaginas = (int) ((total + pagina.getPageSize() - 1) / pagina.getPageSize());
+		return new Pagina<>(contenido, pagina.getPageNumber(), pagina.getPageSize(), total, totalPaginas);
 	}
 
 	@Transactional(readOnly = true)
@@ -134,7 +142,8 @@ public class AdminClientes {
 		var email = cuenta == null ? null : cuentas.perfil(cuenta).email();
 		return new ClienteDetalleAdmin(c.getId(), c.getTelefono(), c.getNombre(), c.getDistritoId(),
 				distritos.nombre(c.getDistritoId()), c.getDireccion(), c.getReferencia(), c.getUsuarioId(),
-				c.getUsuarioPendienteId(), email, c.getUltimoPedidoEn(), c.getCreadoEn());
+				c.getUsuarioPendienteId(), email, c.getUltimoPedidoEn(), c.getCreadoEn(),
+				consulta.metricas(c.getId()).orElse(null));
 	}
 
 	private Cliente buscar(Long id) {

@@ -18,6 +18,7 @@ import pe.miskythanis.backend.clientes.VistasClientes.ClienteEdicion;
 import pe.miskythanis.backend.clientes.VistasClientes.ClienteResumenAdmin;
 import pe.miskythanis.backend.clientes.VistasClientes.ContactoCuenta;
 import pe.miskythanis.backend.clientes.VistasClientes.DireccionSolicitud;
+import pe.miskythanis.backend.clientes.VistasClientes.OrdenClientes;
 import pe.miskythanis.backend.comun.seguridad.ClaimsJwt;
 import pe.miskythanis.backend.comun.web.Pagina;
 import pe.miskythanis.backend.comun.web.Paginacion;
@@ -51,10 +52,16 @@ class ClientesControlador {
 
 	// --- Admin --------------------------------------------------------------------
 
+	/**
+	 * @param orden    ULTIMO_PEDIDO (por defecto), GASTO, PEDIDOS o FRECUENCIA
+	 * @param dormidos solo los que llevan más del doble de su frecuencia sin pedir
+	 */
 	@GetMapping("/api/v1/admin/clientes")
 	Pagina<ClienteResumenAdmin> listar(@RequestParam(required = false) String q,
+			@RequestParam(defaultValue = "ULTIMO_PEDIDO") OrdenClientes orden,
+			@RequestParam(defaultValue = "false") boolean dormidos,
 			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-		return admin.listar(q, Paginacion.de(page, size));
+		return admin.listar(q, orden, dormidos, Paginacion.de(page, size));
 	}
 
 	@GetMapping("/api/v1/admin/clientes/{id}")

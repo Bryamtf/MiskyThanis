@@ -5,8 +5,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -41,19 +39,5 @@ public interface ClienteRepositorio extends JpaRepository<Cliente, Long> {
 			on conflict (telefono) do nothing""", nativeQuery = true)
 	int crearSiNoExiste(String telefono, String nombre, Long distritoId, String direccion, String referencia,
 			OffsetDateTime ahora);
-
-	/** Búsqueda del admin por celular o nombre; los que compraron hace poco primero. */
-	@Query(value = """
-			select c from Cliente c
-			where :q = ''
-			   or c.telefono like concat('%', :q, '%')
-			   or lower(c.nombre) like lower(concat('%', :q, '%'))
-			order by c.ultimoPedidoEn desc nulls last, c.id desc""",
-			countQuery = """
-			select count(c) from Cliente c
-			where :q = ''
-			   or c.telefono like concat('%', :q, '%')
-			   or lower(c.nombre) like lower(concat('%', :q, '%'))""")
-	Page<Cliente> buscar(String q, Pageable pagina);
 
 }
