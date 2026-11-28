@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { lineasDelCarrito, useCarrito } from "@/estado/carrito"
 import { useAntispam } from "@/hooks/useAntispam"
 import { celularVisible, proximaApertura, soles } from "@/lib/formato"
+import { enlaceIngresar } from "@/lib/volver"
 import { aplicarErroresDelServidor } from "@/lib/validacion"
 import {
   armarSolicitud,
@@ -54,6 +55,8 @@ function FormularioCheckout() {
   const validacion = useQuery(consultaCarritoValidado(lineasDelCarrito(items)))
   const antispam = useAntispam()
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
+  // El correo ya tiene cuenta: se ofrece entrar y volver aquí, con el carrito intacto.
+  const [correoConCuenta, setCorreoConCuenta] = useState(false)
 
   // Las reglas dependen de si hay sesión, que se sabe después del primer render: el
   // resolver lee el valor vigente en cada validación. "raw": se reciben los textos tal
@@ -126,6 +129,7 @@ function FormularioCheckout() {
     const deCampo = ERRORES_DE_CAMPO[error.codigo]
     if (deCampo) {
       setError(deCampo.campo, { type: "server", message: deCampo.mensaje ?? error.message }, { shouldFocus: true })
+      if (error.codigo === "EMAIL_YA_REGISTRADO") setCorreoConCuenta(true)
       return
     }
     if (!aplicarErroresDelServidor(error, setError)) setErrorGeneral(mensajeDeError(error))
@@ -281,6 +285,12 @@ function FormularioCheckout() {
               </div>
             </div>
           </>
+        )}
+
+        {correoConCuenta && (
+          <Button asChild variant="secondary" className="h-11">
+            <Link to={enlaceIngresar("/checkout")}>Iniciar sesión y seguir con mi pedido</Link>
+          </Button>
         )}
 
         <CampoTrampa {...antispam.campoTrampa} />
