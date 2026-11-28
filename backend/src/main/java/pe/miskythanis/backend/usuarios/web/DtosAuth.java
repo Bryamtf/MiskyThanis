@@ -1,13 +1,10 @@
 package pe.miskythanis.backend.usuarios.web;
 
-import java.time.OffsetDateTime;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import pe.miskythanis.backend.usuarios.PerfilUsuario;
-import pe.miskythanis.backend.usuarios.SesionEmitida;
 
 /** Cuerpos de petición y respuesta de /auth y /me. */
 final class DtosAuth {
@@ -74,16 +71,5 @@ final class DtosAuth {
 			String nueva) {
 	}
 
-	/** El token de renovación no va aquí: viaja solo en la cookie. */
-	record SesionRespuesta(
-			String accessToken,
-			String tipo,
-			OffsetDateTime expiraEn,
-			PerfilUsuario usuario) {
-
-		static SesionRespuesta de(SesionEmitida sesion) {
-			return new SesionRespuesta(sesion.tokenAcceso(), "Bearer", sesion.accesoExpira(), sesion.perfil());
-		}
-	}
 
 }

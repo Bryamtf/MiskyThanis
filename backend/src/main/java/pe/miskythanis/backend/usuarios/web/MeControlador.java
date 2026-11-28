@@ -13,15 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import pe.miskythanis.backend.comun.seguridad.ClaimsJwt;
+import pe.miskythanis.backend.usuarios.CookieRenovacion;
 import pe.miskythanis.backend.usuarios.PerfilUsuario;
 import pe.miskythanis.backend.usuarios.ServicioCuenta;
 import pe.miskythanis.backend.usuarios.web.DtosAuth.CambiarNombreSolicitud;
 import pe.miskythanis.backend.usuarios.web.DtosAuth.CambiarPasswordSolicitud;
-import pe.miskythanis.backend.usuarios.web.DtosAuth.SesionRespuesta;
+import pe.miskythanis.backend.usuarios.SesionRespuesta;
 
 /**
- * Cuenta del usuario logueado (cliente o admin). Los pedidos y la dirección
- * ({@code /me/pedidos}, {@code /me/direccion}) llegan con el módulo de clientes.
+ * Cuenta del usuario logueado (cliente o admin). Los pedidos ({@code /me/pedidos}) están en el
+ * módulo de pedidos; el contacto y la dirección ({@code /me/contacto}, {@code /me/direccion}), en clientes.
  */
 @RestController
 @RequestMapping("/api/v1/me")
@@ -52,7 +53,7 @@ class MeControlador {
 			@Valid @RequestBody CambiarPasswordSolicitud solicitud) {
 		var sesion = cuentas.cambiarPassword(ClaimsJwt.usuarioId(jwt), solicitud.actual(), solicitud.nueva());
 		return ResponseEntity.ok()
-				.header(HttpHeaders.SET_COOKIE, cookie.crear(sesion.tokenRenovacion(), sesion.renovacionExpira()))
+				.header(HttpHeaders.SET_COOKIE, cookie.crear(sesion))
 				.body(SesionRespuesta.de(sesion));
 	}
 

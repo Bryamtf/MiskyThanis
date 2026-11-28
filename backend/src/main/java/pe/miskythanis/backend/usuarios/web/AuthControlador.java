@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import pe.miskythanis.backend.comun.PropiedadesApp;
 import pe.miskythanis.backend.comun.error.ErrorNegocio;
 import pe.miskythanis.backend.usuarios.CodigosUsuarios;
+import pe.miskythanis.backend.usuarios.CookieRenovacion;
 import pe.miskythanis.backend.usuarios.NuevaCuenta;
 import pe.miskythanis.backend.usuarios.ServicioAutenticacion;
 import pe.miskythanis.backend.usuarios.ServicioCuenta;
@@ -22,7 +23,7 @@ import pe.miskythanis.backend.usuarios.web.DtosAuth.EmailSolicitud;
 import pe.miskythanis.backend.usuarios.web.DtosAuth.LoginSolicitud;
 import pe.miskythanis.backend.usuarios.web.DtosAuth.RegistroSolicitud;
 import pe.miskythanis.backend.usuarios.web.DtosAuth.RestablecerSolicitud;
-import pe.miskythanis.backend.usuarios.web.DtosAuth.SesionRespuesta;
+import pe.miskythanis.backend.usuarios.SesionRespuesta;
 import pe.miskythanis.backend.usuarios.web.DtosAuth.TokenSolicitud;
 
 /** Rutas públicas de autenticación. Turnstile y límites de peticiones llegan en la etapa 5. */
@@ -101,7 +102,7 @@ class AuthControlador {
 
 	private ResponseEntity<SesionRespuesta> conSesion(HttpStatus estado, SesionEmitida sesion) {
 		return ResponseEntity.status(estado)
-				.header(HttpHeaders.SET_COOKIE, cookie.crear(sesion.tokenRenovacion(), sesion.renovacionExpira()))
+				.header(HttpHeaders.SET_COOKIE, cookie.crear(sesion))
 				.body(SesionRespuesta.de(sesion));
 	}
 
