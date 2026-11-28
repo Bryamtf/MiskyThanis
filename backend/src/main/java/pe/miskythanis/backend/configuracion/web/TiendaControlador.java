@@ -21,16 +21,22 @@ class TiendaControlador {
 		this.configuracion = configuracion;
 	}
 
-	/** Público: el frontend lo usa para mostrar "Abierto" o "Abrimos mañana a las 9:00". */
+	/**
+	 * Público: el frontend lo usa para mostrar "Abierto" o "Abrimos mañana a las 9:00", el
+	 * pedido mínimo y el WhatsApp de la tienda (null mientras el admin no lo configure).
+	 */
 	@GetMapping("/estado")
 	EstadoTiendaRespuesta estado() {
 		var estado = configuracion.estadoActual();
+		var ajustes = configuracion.ajustes();
+		var whatsapp = ajustes.whatsappTienda();
 		return new EstadoTiendaRespuesta(
 				estado.abierta(),
 				estado.motivo(),
 				estado.cierraA(),
 				estado.proximaApertura(),
-				configuracion.ajustes().pedidoMinimo());
+				ajustes.pedidoMinimo(),
+				whatsapp == null || whatsapp.isBlank() ? null : whatsapp);
 	}
 
 	record EstadoTiendaRespuesta(
@@ -38,7 +44,8 @@ class TiendaControlador {
 			EstadoTienda.Motivo motivo,
 			@Nulable OffsetDateTime cierraA,
 			@Nulable OffsetDateTime proximaApertura,
-			BigDecimal pedidoMinimo) {
+			BigDecimal pedidoMinimo,
+			@Nulable String whatsappTienda) {
 	}
 
 }
