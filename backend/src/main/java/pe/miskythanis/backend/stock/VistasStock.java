@@ -35,6 +35,23 @@ public final class VistasStock {
 			OffsetDateTime creadoEn) {
 	}
 
+	/**
+	 * Una fila de la pantalla de stock del panel.
+	 *
+	 * @param vendible si hoy aparece en la tienda (producto, categoría, sabor y presentación activos)
+	 */
+	public record StockVariante(
+			Long varianteId,
+			Long productoId,
+			String producto,
+			String variante,
+			String sku,
+			@Nulable String miniatura,
+			int stock,
+			int stockMinimo,
+			boolean vendible) {
+	}
+
 	public record StockBajo(
 			Long varianteId,
 			Long productoId,

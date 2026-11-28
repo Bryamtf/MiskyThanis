@@ -1,10 +1,13 @@
 package pe.miskythanis.backend.stock;
 
+import java.text.Normalizer;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -21,6 +24,7 @@ import pe.miskythanis.backend.comun.error.RecursoNoEncontrado;
 import pe.miskythanis.backend.comun.web.Pagina;
 import pe.miskythanis.backend.stock.VistasStock.MovimientoVista;
 import pe.miskythanis.backend.stock.VistasStock.StockBajo;
+import pe.miskythanis.backend.stock.VistasStock.StockVariante;
 import pe.miskythanis.backend.stock.datos.MovimientoStock;
 import pe.miskythanis.backend.stock.datos.MovimientoStockRepositorio;
 import pe.miskythanis.backend.stock.datos.VarianteStock;
@@ -172,6 +176,33 @@ public class Inventario {
 			throw new RecursoNoEncontrado("La variante no existe.");
 		}
 		return Pagina.de(movimientos.findByVarianteIdOrderByCreadoEnDescIdDesc(varianteId, pagina), this::vista);
+	}
+
+	/**
+	 * Todas las variantes activas con su stock, ordenadas por producto y variante. Con
+	 * {@code q} filtra por nombre del producto, variante o SKU (sin tildes ni mayúsculas).
+	 */
+	@Transactional(readOnly = true)
+	public List<StockVariante> listado(String q) {
+		var activas = variantes.findByActivoTrue();
+		var info = catalogo.variantes(activas.stream().map(VarianteStock::getId).toList());
+		var filtro = normalizar(q);
+		return activas.stream()
+				.filter(v -> info.containsKey(v.getId()))
+				.map(v -> {
+					var i = info.get(v.getId());
+					return new StockVariante(v.getId(), i.productoId(), i.productoNombre(), i.descripcion(), i.sku(),
+							i.miniatura(), v.getStock(), v.getStockMinimo(), i.vendible());
+				})
+				.filter(s -> filtro.isEmpty() || normalizar(s.producto() + " " + s.variante() + " " + s.sku()).contains(filtro))
+				.sorted(Comparator.comparing((StockVariante s) -> normalizar(s.producto()))
+						.thenComparing(s -> normalizar(s.variante())))
+				.toList();
+	}
+
+	private static String normalizar(String texto) {
+		return texto == null ? ""
+				: Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
 	}
 
 	@Transactional(readOnly = true)
