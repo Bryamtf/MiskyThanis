@@ -1,12 +1,42 @@
+import { Route, Routes } from "react-router"
+
+import { DetalleCliente } from "@/paginas/admin/clientes/DetalleCliente"
+import { Clientes } from "@/paginas/admin/clientes/Clientes"
+import { Vacio } from "@/paginas/admin/componentes"
+import { Configuracion } from "@/paginas/admin/configuracion/Configuracion"
+import { DisenoAdmin } from "@/paginas/admin/DisenoAdmin"
+import { Mas } from "@/paginas/admin/Mas"
+import { DetallePedido } from "@/paginas/admin/pedidos/DetallePedido"
+import { Pedidos } from "@/paginas/admin/pedidos/Pedidos"
+import { EditorProducto } from "@/paginas/admin/productos/EditorProducto"
+import { Productos } from "@/paginas/admin/productos/Productos"
+import { RequiereAdmin } from "@/paginas/admin/RequiereAdmin"
+import { Resumen } from "@/paginas/admin/resumen/Resumen"
+import { Stock } from "@/paginas/admin/stock/Stock"
+
 /**
- * Panel de administración. Se descarga aparte (import diferido en las rutas): un cliente
- * de la tienda nunca baja este código. Las pantallas llegan en la etapa F4.
+ * Panel de administración (/admin/*). Se descarga aparte: un cliente de la tienda nunca
+ * baja este código. Las rutas de aquí van dentro de /admin.
  */
 export default function AdminApp() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center gap-3 px-4 text-center">
-      <h1 className="text-3xl font-semibold">Panel de administración</h1>
-      <p className="text-muted-foreground">Resumen, pedidos, productos, stock, clientes y configuración.</p>
-    </main>
+    <RequiereAdmin>
+      <Routes>
+        <Route element={<DisenoAdmin />}>
+          <Route index element={<Resumen />} />
+          <Route path="pedidos" element={<Pedidos />} />
+          {/* El correo de "nuevo pedido" enlaza aquí (backend: TextosPedido.panelUrl). */}
+          <Route path="pedidos/:id" element={<DetallePedido />} />
+          <Route path="productos" element={<Productos />} />
+          <Route path="productos/:id" element={<EditorProducto />} />
+          <Route path="stock" element={<Stock />} />
+          <Route path="clientes" element={<Clientes />} />
+          <Route path="clientes/:id" element={<DetalleCliente />} />
+          <Route path="configuracion" element={<Configuracion />} />
+          <Route path="mas" element={<Mas />} />
+          <Route path="*" element={<Vacio>Esta sección no existe.</Vacio>} />
+        </Route>
+      </Routes>
+    </RequiereAdmin>
   )
 }
