@@ -95,7 +95,6 @@ public final class VistasPedidos {
 	 *                      {@code PRECIOS_CAMBIARON} y no se crea el pedido
 	 * @param telefono      obligatorio sin sesión; con sesión se usa el de la cuenta
 	 * @param crearCuenta   "Crear mi cuenta": exige correo y contraseña
-	 * @param turnstileToken anti-spam (se valida desde la etapa 5)
 	 */
 	public record PedidoSolicitud(
 			@NotEmpty(message = "El carrito está vacío")
@@ -126,9 +125,7 @@ public final class VistasPedidos {
 			Boolean crearCuenta,
 
 			@Size(min = 8, max = 64, message = "La contraseña debe tener entre 8 y 64 caracteres")
-			String password,
-
-			String turnstileToken) {
+			String password) {
 	}
 
 	/**
@@ -189,9 +186,7 @@ public final class VistasPedidos {
 
 			@NotBlank(message = "Escribe tu celular")
 			@Pattern(regexp = VistasClientes.PATRON_CELULAR, message = VistasClientes.MENSAJE_CELULAR)
-			String telefono,
-
-			String turnstileToken) {
+			String telefono) {
 	}
 
 	/** Resultado de la consulta: el frontend navega a {@code /seguimiento/{tokenSeguimiento}}. */

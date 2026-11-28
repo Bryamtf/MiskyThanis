@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import pe.miskythanis.backend.comun.antispam.FormularioAntispam;
+import pe.miskythanis.backend.comun.antispam.Limite;
+import pe.miskythanis.backend.comun.antispam.LimitadorPeticiones;
 import pe.miskythanis.backend.comun.seguridad.ClaimsJwt;
 import pe.miskythanis.backend.comun.web.Pagina;
 import pe.miskythanis.backend.comun.web.Paginacion;
@@ -34,7 +37,8 @@ import pe.miskythanis.backend.usuarios.CookieRenovacion;
 
 /**
  * Rutas de la tienda. Son públicas, pero si llega un token de acceso válido el pedido
- * queda hecho "con sesión". Turnstile y los límites de peticiones llegan en la etapa 5.
+ * queda hecho "con sesión". Todas tienen límite de peticiones; crear y consultar
+ * pedidos además pasan por el campo trampa y el tiempo mínimo del formulario.
  */
 @RestController
 class PedidosControlador {
@@ -42,26 +46,35 @@ class PedidosControlador {
 	private final ServicioPedidos servicio;
 	private final MisPedidos misPedidos;
 	private final CookieRenovacion cookie;
+	private final LimitadorPeticiones limitador;
+	private final FormularioAntispam antispam;
 
-	PedidosControlador(ServicioPedidos servicio, MisPedidos misPedidos, CookieRenovacion cookie) {
+	PedidosControlador(ServicioPedidos servicio, MisPedidos misPedidos, CookieRenovacion cookie,
+			LimitadorPeticiones limitador, FormularioAntispam antispam) {
 		this.servicio = servicio;
 		this.misPedidos = misPedidos;
 		this.cookie = cookie;
+		this.limitador = limitador;
+		this.antispam = antispam;
 	}
 
 	/** Precios, disponibilidad, pedido mínimo y tienda abierta, sin crear nada. */
 	@PostMapping("/api/v1/carrito/validar")
-	CarritoValidado validarCarrito(@Valid @RequestBody CarritoSolicitud solicitud) {
+	CarritoValidado validarCarrito(@Valid @RequestBody CarritoSolicitud solicitud, HttpServletRequest peticion) {
+		limitador.consumir(Limite.CARRITO_IP, peticion.getRemoteAddr());
 		return servicio.validarCarrito(solicitud.items());
 	}
 
 	/**
 	 * Crea el pedido. Si se marcó "Crear mi cuenta", la respuesta trae {@code sesion} y la
-	 * cookie de renovación, igual que {@code /auth/registro}.
+	 * cookie de renovación, igual que {@code /auth/registro}. El límite por celular se
+	 * aplica dentro, cuando se sabe cuál es el celular real del pedido.
 	 */
 	@PostMapping("/api/v1/pedidos")
 	ResponseEntity<PedidoCreado> crear(@Valid @RequestBody PedidoSolicitud solicitud, Authentication autenticacion,
 			HttpServletRequest peticion) {
+		limitador.consumir(Limite.PEDIDOS_IP, peticion.getRemoteAddr());
+		antispam.verificarFormulario(peticion);
 		var resultado = servicio.crear(solicitud, ClaimsJwt.usuarioIdOpcional(autenticacion),
 				peticion.getRemoteAddr());
 		var respuesta = ResponseEntity.status(HttpStatus.CREATED);
@@ -72,19 +85,23 @@ class PedidosControlador {
 	}
 
 	@GetMapping("/api/v1/pedidos/seguimiento/{token}")
-	SeguimientoVista seguimiento(@PathVariable String token) {
+	SeguimientoVista seguimiento(@PathVariable String token, HttpServletRequest peticion) {
+		limitador.consumir(Limite.SEGUIMIENTO_IP, peticion.getRemoteAddr());
 		return servicio.seguimiento(token);
 	}
 
 	/** Solo mientras está pendiente; después se cancela coordinando por WhatsApp. */
 	@PostMapping("/api/v1/pedidos/seguimiento/{token}/cancelar")
 	SeguimientoVista cancelar(@PathVariable String token,
-			@Valid @RequestBody(required = false) CancelacionClienteSolicitud solicitud) {
+			@Valid @RequestBody(required = false) CancelacionClienteSolicitud solicitud, HttpServletRequest peticion) {
+		limitador.consumir(Limite.CANCELAR_IP, peticion.getRemoteAddr());
 		return servicio.cancelarPorCliente(token, solicitud == null ? null : solicitud.motivo());
 	}
 
 	@PostMapping("/api/v1/pedidos/consultar")
-	ConsultaRespuesta consultar(@Valid @RequestBody ConsultaSolicitud solicitud) {
+	ConsultaRespuesta consultar(@Valid @RequestBody ConsultaSolicitud solicitud, HttpServletRequest peticion) {
+		limitador.consumir(Limite.CONSULTAR_IP, peticion.getRemoteAddr());
+		antispam.verificarFormulario(peticion);
 		return servicio.consultar(solicitud.codigo(), solicitud.telefono());
 	}
 

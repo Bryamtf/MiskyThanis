@@ -16,6 +16,8 @@ import org.springframework.util.StringUtils;
 
 import pe.miskythanis.backend.clientes.Clientes;
 import pe.miskythanis.backend.clientes.VistasClientes.DatosContacto;
+import pe.miskythanis.backend.comun.antispam.Limite;
+import pe.miskythanis.backend.comun.antispam.LimitadorPeticiones;
 import pe.miskythanis.backend.comun.error.CodigosError;
 import pe.miskythanis.backend.comun.error.ErrorNegocio;
 import pe.miskythanis.backend.comun.error.RecursoNoEncontrado;
@@ -57,12 +59,13 @@ public class ServicioPedidos {
 	private final ColaCorreos correos;
 	private final TextosPedido textos;
 	private final ConversorPedidos conversor;
+	private final LimitadorPeticiones limitador;
 	private final Clock reloj;
 
 	ServicioPedidos(PedidoRepositorio pedidos, PedidoHistorialRepositorio historial, ValidadorCarrito validador,
 			ConfiguracionTienda configuracion, Distritos distritos, Clientes clientes,
 			ServicioAutenticacion autenticacion, ServicioCuenta cuentas, ColaCorreos correos, TextosPedido textos,
-			ConversorPedidos conversor, Clock reloj) {
+			ConversorPedidos conversor, LimitadorPeticiones limitador, Clock reloj) {
 		this.pedidos = pedidos;
 		this.historial = historial;
 		this.validador = validador;
@@ -74,6 +77,7 @@ public class ServicioPedidos {
 		this.correos = correos;
 		this.textos = textos;
 		this.conversor = conversor;
+		this.limitador = limitador;
 		this.reloj = reloj;
 	}
 
@@ -198,15 +202,18 @@ public class ServicioPedidos {
 			var emailPedido = email != null ? email : correoCuenta;
 			var cliente = clientes.deCuenta(usuarioId);
 			if (cliente.isPresent()) {
+				limitarCelular(cliente.get().telefono());
 				return new Identidad(cliente.get().id(), usuarioId, cliente.get().telefono(), emailPedido, null);
 			}
 			// Cuenta sin cliente (el admin, o una creada antes de existir los clientes): se usa el celular del
 			// formulario como invitado, sin enlazar nada.
 			var telefono = exigirTelefono(s);
+			limitarCelular(telefono);
 			return new Identidad(clientes.paraPedido(contacto(s, telefono)), usuarioId, telefono, emailPedido, null);
 		}
 
 		var telefono = exigirTelefono(s);
+		limitarCelular(telefono);
 		if (Boolean.TRUE.equals(s.crearCuenta())) {
 			var errores = new LinkedHashMap<String, String>();
 			if (email == null) {
@@ -226,6 +233,11 @@ public class ServicioPedidos {
 			return new Identidad(cliente.id(), nuevoUsuario, telefono, sesion.perfil().email(), sesion);
 		}
 		return new Identidad(clientes.paraPedido(contacto(s, telefono)), null, telefono, email, null);
+	}
+
+	/** Máximo de pedidos al día por celular, contando el celular real del pedido. */
+	private void limitarCelular(String telefono) {
+		limitador.consumir(Limite.PEDIDOS_CELULAR, telefono);
 	}
 
 	private static DatosContacto contacto(PedidoSolicitud s, String telefono) {
