@@ -50,6 +50,11 @@ class SeguridadConfig {
 						.requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/tienda/estado").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/catalogo/**").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/v1/distritos").permitAll()
+						// Tienda: públicas, pero si llega un token válido el pedido se hace "con sesión".
+						.requestMatchers(HttpMethod.POST, "/api/v1/carrito/validar", "/api/v1/pedidos",
+								"/api/v1/pedidos/consultar", "/api/v1/pedidos/seguimiento/*/cancelar").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/v1/pedidos/seguimiento/*").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll()
 						.requestMatchers("/api/v1/me", "/api/v1/me/**").authenticated()
 						.requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
