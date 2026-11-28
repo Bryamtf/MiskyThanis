@@ -1,0 +1,120 @@
+package pe.miskythanis.backend.clientes;
+
+import java.time.OffsetDateTime;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+/** Datos que el módulo de clientes comparte con otros módulos y con el frontend. */
+public final class VistasClientes {
+
+	/** Formato único del celular en todo el sistema. */
+	public static final String PATRON_CELULAR = "^\\+519\\d{8}$";
+	public static final String MENSAJE_CELULAR = "El celular debe tener el formato +519XXXXXXXX";
+
+	private VistasClientes() {
+	}
+
+	/** Lo que otros módulos (pedidos) saben de un cliente. */
+	public record ClienteInfo(
+			Long id,
+			String telefono,
+			String nombre,
+			Long usuarioId,
+			Long usuarioPendienteId,
+			Long distritoId,
+			String direccion,
+			String referencia) {
+
+		public boolean esInvitado() {
+			return usuarioId == null;
+		}
+
+	}
+
+	/** Datos de contacto de un pedido: con ellos se crea o actualiza al cliente invitado. */
+	public record DatosContacto(
+			String telefono,
+			String nombre,
+			Long distritoId,
+			String direccion,
+			String referencia) {
+	}
+
+	/**
+	 * Datos de contacto del usuario logueado, para precargar el checkout.
+	 *
+	 * @param telefono       el de la cuenta; el checkout no deja cambiarlo (null si la cuenta no tiene)
+	 * @param unionPendiente la cuenta usa el celular de un invitado y su historial se unirá
+	 *                       cuando el admin confirme su primer pedido
+	 */
+	public record ContactoCuenta(
+			String telefono,
+			String nombre,
+			Long distritoId,
+			String distrito,
+			String direccion,
+			String referencia,
+			boolean unionPendiente) {
+	}
+
+	public record DireccionSolicitud(
+			@NotNull(message = "Elige tu distrito") Long distritoId,
+			@Size(max = 200, message = "La dirección admite hasta 200 caracteres") String direccion,
+			@Size(max = 200, message = "La referencia admite hasta 200 caracteres") String referencia) {
+	}
+
+	// --- Admin --------------------------------------------------------------------
+
+	public record ClienteResumenAdmin(
+			Long id,
+			String telefono,
+			String nombre,
+			String distrito,
+			boolean tieneCuenta,
+			boolean unionPendiente,
+			OffsetDateTime ultimoPedidoEn,
+			OffsetDateTime creadoEn) {
+	}
+
+	/**
+	 * @param emailCuenta correo de la cuenta enlazada, o de la que espera la unión
+	 */
+	public record ClienteDetalleAdmin(
+			Long id,
+			String telefono,
+			String nombre,
+			Long distritoId,
+			String distrito,
+			String direccion,
+			String referencia,
+			Long usuarioId,
+			Long usuarioPendienteId,
+			String emailCuenta,
+			OffsetDateTime ultimoPedidoEn,
+			OffsetDateTime creadoEn) {
+	}
+
+	public record ClienteEdicion(
+			@NotBlank(message = "Escribe el nombre")
+			@Size(max = 100, message = "El nombre admite hasta 100 caracteres")
+			String nombre,
+			Long distritoId,
+			@Size(max = 200, message = "La dirección admite hasta 200 caracteres") String direccion,
+			@Size(max = 200, message = "La referencia admite hasta 200 caracteres") String referencia) {
+	}
+
+	/**
+	 * @param unir si el celular ya es de otro cliente: {@code true} une los dos historiales
+	 *             en este cliente; {@code false} (o vacío) rechaza el cambio con {@code TELEFONO_EN_USO}
+	 */
+	public record CambioTelefonoSolicitud(
+			@NotBlank(message = "Escribe el celular")
+			@Pattern(regexp = PATRON_CELULAR, message = MENSAJE_CELULAR)
+			String telefono,
+			Boolean unir) {
+	}
+
+}
