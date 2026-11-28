@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
-import { ShoppingBagIcon } from "lucide-react"
+import { ShoppingBagIcon, UserRoundIcon } from "lucide-react"
 import { useEffect } from "react"
 import { Link, NavLink, Outlet, useLocation } from "react-router"
 
+import { useSesion } from "@/api/sesion"
 import { consultaEstadoTienda } from "@/api/tienda"
 import { EstadoTiendaChip } from "@/components/EstadoTiendaChip"
 import { AvisoTiendaCerrada } from "@/components/tienda/AvisoTiendaCerrada"
@@ -16,6 +17,7 @@ import { enlaceWhatsapp } from "@/lib/whatsapp"
 export function DisenoTienda() {
   const unidades = useCarrito((estado) => unidadesEnCarrito(estado.items))
   const { data: estado } = useQuery(consultaEstadoTienda)
+  const sesion = useSesion()
   useIrArribaAlNavegar()
 
   return (
@@ -29,6 +31,18 @@ export function DisenoTienda() {
             <EnlaceNav to="/seguimiento" className="hidden sm:inline-flex">
               Seguir mi pedido
             </EnlaceNav>
+            {sesion.estado === "autenticado" && sesion.usuario ? (
+              <EnlaceNav to={sesion.usuario.rol === "ADMIN" ? "/admin" : "/cuenta"} className="inline-flex gap-1.5">
+                <UserRoundIcon aria-hidden="true" className="size-4" />
+                <span className="max-w-24 truncate">
+                  {sesion.usuario.rol === "ADMIN" ? "Panel" : sesion.usuario.nombre.split(" ")[0]}
+                </span>
+              </EnlaceNav>
+            ) : sesion.estado === "anonimo" ? (
+              <EnlaceNav to="/ingresar" className="inline-flex">
+                Iniciar sesión
+              </EnlaceNav>
+            ) : null}
             <NavLink
               to="/carrito"
               aria-label={unidades ? `Mi pedido: ${unidades} productos` : "Mi pedido"}
