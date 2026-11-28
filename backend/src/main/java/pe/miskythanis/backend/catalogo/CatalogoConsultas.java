@@ -34,6 +34,7 @@ public class CatalogoConsultas {
 	 * @param descripcion por ejemplo "Fresa · 1 L"
 	 * @param miniatura   imagen principal del producto (puede ser null)
 	 * @param disponibilidad lo que puede ver el cliente sobre el stock (nunca la cantidad)
+	 * @param sabor          nombre del sabor (null si la variante no tiene)
 	 */
 	public record InfoVariante(
 			Long id,
@@ -45,7 +46,8 @@ public class CatalogoConsultas {
 			BigDecimal precio,
 			boolean vendible,
 			String miniatura,
-			Disponibilidad disponibilidad) {
+			Disponibilidad disponibilidad,
+			String sabor) {
 	}
 
 	public Map<Long, InfoVariante> variantes(Collection<Long> ids) {
@@ -55,7 +57,8 @@ public class CatalogoConsultas {
 		return variantes.findByIdIn(ids).stream()
 				.map(v -> new InfoVariante(v.getId(), v.getProducto().getId(), v.getProducto().getNombre(),
 						v.getProducto().getSlug(), v.descripcion(), v.getSku(), v.getPrecio(), v.esVendible(),
-						v.getProducto().imagenPrincipal().map(conversor::miniatura).orElse(null), v.disponibilidad()))
+						v.getProducto().imagenPrincipal().map(conversor::miniatura).orElse(null), v.disponibilidad(),
+						v.getSabor() == null ? null : v.getSabor().getNombre()))
 				.collect(Collectors.toMap(InfoVariante::id, Function.identity()));
 	}
 
