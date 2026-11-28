@@ -38,6 +38,19 @@ export const contrasena = z
   .min(8, "La contraseña debe tener entre 8 y 64 caracteres")
   .max(64, "La contraseña debe tener entre 8 y 64 caracteres")
 
+/** Para iniciar sesión no se revisa el largo: solo que se haya escrito algo. */
+export const contrasenaIngresada = z.string().min(1, "Escribe tu contraseña")
+
+/** Contraseña nueva escrita dos veces (restablecer y cambiar contraseña). */
+export const contrasenaNueva = { nueva: contrasena, repetida: z.string() }
+
+/** Para `.superRefine`: marca "repetida" si no coincide con "nueva". */
+export function revisarRepetida(datos: { nueva: string; repetida: string }, ctx: z.RefinementCtx): void {
+  if (datos.nueva !== datos.repetida) {
+    ctx.addIssue({ code: "custom", path: ["repetida"], message: "Las contraseñas no coinciden" })
+  }
+}
+
 /** Texto opcional: vacío se envía como undefined (el backend lo guarda como null). */
 export function textoOpcional(maximo: number, etiqueta: string) {
   return z
